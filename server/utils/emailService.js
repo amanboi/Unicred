@@ -2,24 +2,30 @@ const nodemailer = require('nodemailer');
 
 const sendOTP = async (email, otp) => {
   try {
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASS ? process.env.SMTP_PASS.replace(/\s+/g, '') : '';
+    const smtpPort = Number(process.env.SMTP_PORT || 587);
+    const smtpSecure = process.env.SMTP_SECURE === 'true';
+
     // Strictly require SMTP configuration as per user request to send real emails
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || process.env.SMTP_USER === 'your_email@gmail.com') {
+    if (!smtpHost || !smtpUser || !smtpPass || smtpUser === 'your_email@gmail.com') {
       console.error('SMTP configuration missing. Real emails cannot be sent.');
       throw new Error('Email delivery is failing because the SMTP credentials in the .env file have not been configured. Please update them with your real email/app password.');
     }
 
     const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT || 587,
-      secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpSecure, // true for 465, false for 587
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: smtpUser,
+        pass: smtpPass,
       },
     });
 
     const mailOptions = {
-      from: `"Unicred Support" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
+      from: `"Unicred Support" <${process.env.SMTP_FROM || smtpUser}>`,
       to: email,
       subject: 'Your Unicred Login Token',
       text: `Your one-time password (OTP) is: ${otp}\nThis code will expire in 10 minutes.`,
