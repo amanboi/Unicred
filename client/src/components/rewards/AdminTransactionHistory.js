@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { getTransactionHistory } from '../../services/rewardService'; // Import the service function
 
 const AdminTransactionHistory = () => {
@@ -7,7 +6,6 @@ const AdminTransactionHistory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [studentFilter, setStudentFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('earned'); // Set default to 'earned'
 
   useEffect(() => {
     fetchTransactions();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaPlayCircle, FaCode, FaLaptopCode, FaYoutube } from 'react-icons/fa';
+import { FaPlayCircle, FaCode, FaLaptopCode } from 'react-icons/fa';
 import '../../styles/EdTechColab.css';
 
 // Pre-defined mock database of high-quality educational videos

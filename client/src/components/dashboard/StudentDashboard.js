@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { getRewardPoints } from '../../services/rewardService';
 import { getTransactionHistory } from '../../services/rewardService';
 import RewardRequestForm from '../rewards/RewardRequestForm';
 import RequestHistory from '../rewards/RequestHistory';
@@ -11,14 +10,12 @@ const StudentDashboard = ({ user }) => {
   const [activeTab, setActiveTab] = useState('profile');
   const [rewardPoints, setRewardPoints] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [transactions, setTransactions] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         // Fetch transactions to calculate balance
         const transactionData = await getTransactionHistory();
-        setTransactions(transactionData);
         
         // Calculate balance from transactions
         const totalEarned = transactionData
@@ -49,7 +46,6 @@ const StudentDashboard = ({ user }) => {
     try {
       // Fetch transactions to calculate updated balance
       const transactionData = await getTransactionHistory();
-      setTransactions(transactionData);
       
       // Calculate balance from transactions
       const totalEarned = transactionData
