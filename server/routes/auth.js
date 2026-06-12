@@ -19,7 +19,7 @@ router.post('/check-email', async (req, res) => {
     return res.json({ exists: true, isPasswordSet: user.isPasswordSet, role: user.role });
   } catch (err) {
     console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(500).json({ msg: 'Server error', error: err.message });
   }
 });
 
@@ -64,9 +64,9 @@ router.post('/request-otp', async (req, res) => {
     console.error(err.message);
     // Be specific about SMTP configuration errors
     if (err.message.includes('SMTP_USER') || err.message.includes('Email delivery is failing')) {
-      return res.status(500).json({ msg: 'Email service unconfigured. Tell the admin to update the .env SMTP credentials.' });
+      return res.status(500).json({ msg: 'Email service unconfigured. Tell the admin to update the .env SMTP credentials.', error: err.message });
     }
-    res.status(500).json({ msg: 'Failed to send OTP. Server error.' });
+    res.status(500).json({ msg: 'Failed to send OTP. Server error.', error: err.message });
   }
 });
 
