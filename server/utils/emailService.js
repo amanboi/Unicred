@@ -1,31 +1,48 @@
 const nodemailer = require('nodemailer');
 
+const getSmtpConfig = () => {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS ? process.env.SMTP_PASS.replace(/\s+/g, '') : '';
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secure = process.env.SMTP_SECURE
+    ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
+    : port === 465;
+  const from = (process.env.SMTP_FROM || user || '').trim();
+
+  return { host, user, pass, port, secure, from };
+};
+
 const sendOTP = async (email, otp) => {
   try {
-    const smtpHost = process.env.SMTP_HOST;
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS ? process.env.SMTP_PASS.replace(/\s+/g, '') : '';
-    const smtpPort = Number(process.env.SMTP_PORT || 587);
-    const smtpSecure = process.env.SMTP_SECURE === 'true';
+    const smtp = getSmtpConfig();
 
     // Strictly require SMTP configuration as per user request to send real emails
-    if (!smtpHost || !smtpUser || !smtpPass || smtpUser === 'your_email@gmail.com') {
-      console.error('SMTP configuration missing. Real emails cannot be sent.');
+    if (!smtp.host || !smtp.user || !smtp.pass || smtp.user === 'your_email@gmail.com') {
+      console.error('SMTP configuration missing. Real emails cannot be sent.', {
+        hasHost: Boolean(smtp.host),
+        hasUser: Boolean(smtp.user),
+        hasPass: Boolean(smtp.pass),
+      });
       throw new Error('Email delivery is failing because the SMTP credentials in the .env file have not been configured. Please update them with your real email/app password.');
     }
 
     const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpSecure, // true for 465, false for 587
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure, // true for 465, false for 587
+      requireTLS: smtp.port === 587,
       auth: {
-        user: smtpUser,
-        pass: smtpPass,
+        user: smtp.user,
+        pass: smtp.pass,
+      },
+      tls: {
+        servername: smtp.host,
       },
     });
 
     const mailOptions = {
-      from: `"Unicred Support" <${process.env.SMTP_FROM || smtpUser}>`,
+      from: `"Unicred Support" <${smtp.from}>`,
       to: email,
       subject: 'Your Unicred Login Token',
       text: `Your one-time password (OTP) is: ${otp}\nThis code will expire in 10 minutes.`,
@@ -44,10 +61,16 @@ const sendOTP = async (email, otp) => {
     console.log('OTP Email successfully sent to %s (Message ID: %s)', email, info.messageId);
     return true;
   } catch (error) {
-    console.error('Error sending email:', error);
+    console.error('Error sending email:', {
+      code: error.code,
+      command: error.command,
+      response: error.response,
+      responseCode: error.responseCode,
+      message: error.message,
+    });
     // Rethrow error so the auth route knows it failed
     throw error;
   }
 };
 
-module.exports = { sendOTP };
+module.exports = { sendOTP, getSmtpConfig };
