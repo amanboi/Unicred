@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaUserShield } from 'react-icons/fa';
 import axios from 'axios';
 import { setAuthToken } from '../../services/authService';
+import { API_URL } from '../../services/apiConfig';
 import '../../styles/Auth.css';
 import Logo from '../common/Logo';
 
@@ -33,7 +34,7 @@ const AdminRegister = () => {
     
     try {
       // Include role: 'admin' in the registration data
-      const res = await axios.post('/api/auth/register', {
+      const res = await axios.post(`${API_URL}/auth/register`, {
         name,
         email,
         password,

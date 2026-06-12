@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const configuredApiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const configuredApiUrl = process.env.REACT_APP_API_URL || 'https://unicred-1.onrender.com';
 
 export const API_ORIGIN = configuredApiUrl
   .replace(/\/api\/?$/, '')
