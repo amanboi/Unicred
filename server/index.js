@@ -61,6 +61,43 @@ app.get('/api/test-smtp', async (req, res) => {
   }
 });
 
+// Database Diagnostic endpoint — hit this to check if MongoDB is connected
+app.get('/api/test-db', async (req, res) => {
+  const state = mongoose.connection.readyState;
+  const states = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  };
+
+  try {
+    // Try a simple ping or query to see if it responds or times out
+    if (state === 1) {
+      const User = require('./models/User');
+      const count = await User.countDocuments().maxTimeMS(5000);
+      return res.json({
+        success: true,
+        connectionState: states[state],
+        userCount: count,
+        message: 'Database connection is healthy!'
+      });
+    } else {
+      return res.json({
+        success: false,
+        connectionState: states[state],
+        message: 'Database is not connected.'
+      });
+    }
+  } catch (error) {
+    res.json({
+      success: false,
+      connectionState: states[state],
+      error: error.message,
+    });
+  }
+});
+
 // Protected route example
 const auth = require('./middleware/auth');
 app.get('/api/protected', auth, (req, res) => {
