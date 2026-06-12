@@ -1,0 +1,104 @@
+/* Unicred Light Theme Base Overrides for components that might use App.css specific classes */
+
+.login-container, 
+.register-container {
+  max-width: 440px;
+  margin: 60px auto;
+  padding: 2.5rem;
+  background: var(--bg-secondary, #ffffff);
+  border: 1px solid var(--border-light, #e2e8f0);
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(15, 23, 42, 0.05), 0 4px 6px -2px rgba(15, 23, 42, 0.02));
+  border-radius: var(--radius-lg, 16px);
+  animation: slideUp 0.4s ease-out;
+}
+
+h2 {
+  margin-bottom: 2rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.75rem;
+  color: var(--text-main, #0f172a);
+  letter-spacing: -0.02em;
+}
+
+/* Inherit inputs from styles.css .form-control if possible, otherwise style standard inputs here */
+input, select, textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  background-color: var(--bg-secondary, #ffffff);
+  border: 1px solid #cbd5e1;
+  color: var(--text-main, #0f172a);
+  border-radius: var(--radius-md, 8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+  margin-bottom: 15px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+input::placeholder, select::placeholder, textarea::placeholder {
+  color: #94a3b8;
+}
+
+p {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: var(--text-muted, #64748b);
+  font-size: 0.95rem;
+}
+
+a {
+  color: var(--primary, #2563eb);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-hover, #1d4ed8);
+  text-decoration: underline;
+}
+
+/* Dashboard specific overrides if they use App.css layout */
+.user-info {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: var(--bg-accent, #f1f5f9);
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-light, #e2e8f0);
+}
+
+.admin-panel, .student-panel {
+  margin-top: 2rem;
+  padding: 2rem;
+  background: var(--bg-secondary, #ffffff);
+  border-radius: var(--radius-lg, 16px);
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-light, #e2e8f0);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.05));
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
