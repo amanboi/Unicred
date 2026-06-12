@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getRewardRequests } from '../../services/rewardService';
+import { getFileUrl } from '../../services/apiConfig';
 
 const RequestHistory = () => {
   const [requests, setRequests] = useState([]);
@@ -57,7 +58,7 @@ const RequestHistory = () => {
               <td>{new Date(request.createdAt).toLocaleDateString()}</td>
               <td>
                 <a 
-                  href={`http://localhost:5000/${request.documentPath}`} 
+                  href={getFileUrl(request.documentPath)} 
                   target="_blank" 
                   rel="noopener noreferrer"
                 >

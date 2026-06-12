@@ -4,6 +4,7 @@ import axios from 'axios';
 import StudentDashboard from './StudentDashboard';
 import AdminDashboard from './AdminDashboard';
 import Logo from '../common/Logo';
+import { API_URL } from '../../services/apiConfig';
 import '../../styles/Dashboard.css';
 
 const Dashboard = () => {
@@ -14,7 +15,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/auth/user');
+        const res = await axios.get(`${API_URL}/auth/user`);
         setUser(res.data);
         setLoading(false);
       } catch (err) {

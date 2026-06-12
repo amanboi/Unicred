@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getPendingRequests, reviewRequest } from '../../services/rewardService';
+import { getFileUrl } from '../../services/apiConfig';
 
 const PendingRequests = () => {
   const [requests, setRequests] = useState([]);
@@ -74,7 +75,7 @@ const PendingRequests = () => {
   };
 
   const renderDocumentPreview = (request) => {
-    const docPath = `http://localhost:5000/${request.documentPath}`;
+    const docPath = getFileUrl(request.documentPath);
     const extension = getDocumentExtension(request.documentPath);
     
     if (['jpg', 'jpeg', 'png'].includes(extension)) {
@@ -176,7 +177,7 @@ const PendingRequests = () => {
                 Preview Document
               </button>{' '}
               <a 
-                href={`http://localhost:5000/${reviewingRequest.documentPath}`} 
+                href={getFileUrl(reviewingRequest.documentPath)} 
                 target="_blank" 
                 rel="noopener noreferrer"
               >
@@ -257,7 +258,7 @@ const PendingRequests = () => {
                     Preview
                   </button>{' | '}
                   <a 
-                    href={`http://localhost:5000/${request.documentPath}`} 
+                    href={getFileUrl(request.documentPath)} 
                     target="_blank" 
                     rel="noopener noreferrer"
                   >
