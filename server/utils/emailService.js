@@ -39,6 +39,9 @@ const sendOTP = async (email, otp) => {
       tls: {
         servername: smtp.host,
       },
+      connectionTimeout: 10000, // 10 seconds
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
 
     const mailOptions = {

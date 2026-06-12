@@ -34,6 +34,53 @@ app.get('/', (req, res) => {
   res.send('Student Reward Management System API');
 });
 
+// SMTP Diagnostic endpoint — hit this to see the exact error
+app.get('/api/test-smtp', async (req, res) => {
+  const { getSmtpConfig } = require('./utils/emailService');
+  const nodemailer = require('nodemailer');
+  const smtp = getSmtpConfig();
+
+  // Show what config is loaded (mask password)
+  const configInfo = {
+    host: smtp.host || '(NOT SET)',
+    port: smtp.port,
+    secure: smtp.secure,
+    user: smtp.user || '(NOT SET)',
+    pass: smtp.pass ? `${smtp.pass.substring(0, 4)}****` : '(NOT SET)',
+    from: smtp.from || '(NOT SET)',
+  };
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      requireTLS: smtp.port === 587,
+      auth: { user: smtp.user, pass: smtp.pass },
+      tls: { servername: smtp.host },
+      connectionTimeout: 10000, // 10s timeout
+      greetingTimeout: 10000,
+      socketTimeout: 10000,
+    });
+
+    // verify() tests the connection + auth without sending an email
+    await transporter.verify();
+    res.json({ success: true, config: configInfo, message: 'SMTP connection & auth OK!' });
+  } catch (error) {
+    res.json({
+      success: false,
+      config: configInfo,
+      error: {
+        code: error.code,
+        command: error.command,
+        response: error.response,
+        responseCode: error.responseCode,
+        message: error.message,
+      },
+    });
+  }
+});
+
 // Protected route example
 const auth = require('./middleware/auth');
 app.get('/api/protected', auth, (req, res) => {
