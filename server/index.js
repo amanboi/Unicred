@@ -34,49 +34,29 @@ app.get('/', (req, res) => {
   res.send('Student Reward Management System API');
 });
 
-// SMTP Diagnostic endpoint — hit this to see the exact error
+// Email Diagnostic endpoint — hit this to check if Resend is configured
 app.get('/api/test-smtp', async (req, res) => {
-  const { getSmtpConfig } = require('./utils/emailService');
-  const nodemailer = require('nodemailer');
-  const smtp = getSmtpConfig();
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM || 'Unicred <onboarding@resend.dev>';
 
-  // Show what config is loaded (mask password)
-  const configInfo = {
-    host: smtp.host || '(NOT SET)',
-    port: smtp.port,
-    secure: smtp.secure,
-    user: smtp.user || '(NOT SET)',
-    pass: smtp.pass ? `${smtp.pass.substring(0, 4)}****` : '(NOT SET)',
-    from: smtp.from || '(NOT SET)',
-  };
-
-  try {
-    const transporter = nodemailer.createTransport({
-      host: smtp.host,
-      port: smtp.port,
-      secure: smtp.secure,
-      requireTLS: smtp.port === 587,
-      auth: { user: smtp.user, pass: smtp.pass },
-      tls: { servername: smtp.host },
-      connectionTimeout: 10000, // 10s timeout
-      greetingTimeout: 10000,
-      socketTimeout: 10000,
+  if (!apiKey) {
+    return res.json({
+      success: false,
+      message: 'RESEND_API_KEY is NOT set in environment variables.',
     });
+  }
 
-    // verify() tests the connection + auth without sending an email
-    await transporter.verify();
-    res.json({ success: true, config: configInfo, message: 'SMTP connection & auth OK!' });
+  // Try sending a test email to confirm the API key works
+  const { sendOTP } = require('./utils/emailService');
+  try {
+    await sendOTP('amantripathiaman83@gmail.com', '123456');
+    res.json({ success: true, from, message: 'Test email sent! Check your inbox.' });
   } catch (error) {
     res.json({
       success: false,
-      config: configInfo,
-      error: {
-        code: error.code,
-        command: error.command,
-        response: error.response,
-        responseCode: error.responseCode,
-        message: error.message,
-      },
+      from,
+      hasApiKey: true,
+      error: error.message,
     });
   }
 });
